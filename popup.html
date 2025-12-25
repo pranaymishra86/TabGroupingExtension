@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Grouping Tool</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🗂️ Tab Grouping Tool</h1>
+      <p class="subtitle">Organize your tabs by domain</p>
+    </div>
+
+    <div class="content">
+      <div class="info-box" id="infoBox">
+        <p>Groups tabs from the same domain together for better organization.</p>
+      </div>
+
+      <div class="button-group">
+        <button id="groupBtn" class="btn btn-primary">
+          <span class="btn-icon">📋</span>
+          Group Tabs Now
+        </button>
+
+        <button id="ungroupBtn" class="btn btn-secondary">
+          <span class="btn-icon">🔓</span>
+          Ungroup All
+        </button>
+      </div>
+
+      <div class="stats" id="stats" style="display: none;">
+        <div class="stat-item">
+          <span class="stat-label">Total Tabs:</span>
+          <span class="stat-value" id="totalTabs">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Domains:</span>
+          <span class="stat-value" id="totalDomains">0</span>
+        </div>
+      </div>
+
+      <div class="status-message" id="statusMessage"></div>
+
+      <div class="settings">
+        <h3>Features</h3>
+        <div class="feature-list">
+          <div class="feature-item">
+            <span class="feature-icon">✅</span>
+            <span class="feature-text">Automatic grouping on new tabs</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">🎨</span>
+            <span class="feature-text">Color-coded domains</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">⚡</span>
+            <span class="feature-text">Instant organization</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p class="version">v1.0.0</p>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
