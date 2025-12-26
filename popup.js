@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const totalTabsSpan = document.getElementById('totalTabs');
   const totalDomainsSpan = document.getElementById('totalDomains');
   const infoBox = document.getElementById('infoBox');
+  const modeIndicator = document.getElementById('modeIndicator');
+  const modeStatus = document.getElementById('modeStatus');
 
   // Check if Tab Groups API is supported
   let isSupported = false;
@@ -28,8 +30,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     ungroupBtn.classList.add('disabled');
   }
 
-  // Load and display current tab statistics
+  // Load and display current tab statistics and mode state
   loadTabStats();
+  updateModeIndicator();
 
   // Handle group button click
   groupBtn.addEventListener('click', async () => {
@@ -44,8 +47,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const response = await chrome.runtime.sendMessage({ action: 'groupTabs' });
       
       if (response.success) {
-        showStatus('✅ Tabs grouped successfully!', 'success');
+        showStatus('✅ Tabs grouped! Auto-grouping enabled.', 'success');
         groupBtn.innerHTML = '<span class="btn-icon">✓</span> Grouped!';
+        
+        // Update mode indicator
+        updateModeIndicator();
         
         // Reload stats after grouping
         setTimeout(() => {
@@ -78,8 +84,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const response = await chrome.runtime.sendMessage({ action: 'ungroupAll' });
       
       if (response.success) {
-        showStatus('✅ All tabs ungrouped successfully!', 'success');
+        showStatus('✅ Tabs ungrouped! Auto-grouping disabled.', 'success');
         ungroupBtn.innerHTML = '<span class="btn-icon">✓</span> Ungrouped!';
+        
+        // Update mode indicator
+        updateModeIndicator();
         
         // Reload stats after ungrouping
         setTimeout(() => {
@@ -138,7 +147,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /**
-   * Refresh stats periodically
+   * Update mode indicator based on auto-grouping state
    */
-  setInterval(loadTabStats, 5000);
+  async function updateModeIndicator() {
+    try {
+      const response = await chrome.runtime.sendMessage({ action: 'getAutoGroupingState' });
+      const enabled = response.enabled;
+      
+      if (enabled) {
+        modeStatus.textContent = 'Enabled';
+        modeIndicator.classList.remove('disabled');
+      } else {
+        modeStatus.textContent = 'Disabled';
+        modeIndicator.classList.add('disabled');
+      }
+    } catch (error) {
+      console.error('Error updating mode indicator:', error);
+    }
+  }
+
+  /**
+   * Refresh stats and mode periodically
+   */
+  setInterval(() => {
+    loadTabStats();
+    updateModeIndicator();
+  }, 5000);
 });

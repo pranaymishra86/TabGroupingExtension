@@ -10,6 +10,9 @@ const isTabGroupsSupported = typeof chrome !== 'undefined' && chrome.tabGroups;
 // Store domain to group ID mapping
 let domainGroups = {};
 
+// Auto-grouping mode: true = enabled, false = disabled
+let autoGroupingEnabled = true;
+
 /**
  * Extract domain from URL
  */
@@ -39,6 +42,10 @@ async function groupTabsByDomain() {
     console.log('Tab Groups API not supported in this browser');
     return;
   }
+
+  // Enable auto-grouping when user manually groups tabs
+  autoGroupingEnabled = true;
+  console.log('Auto-grouping mode: ENABLED');
 
   try {
     // Get all tabs in current window
@@ -103,6 +110,10 @@ async function ungroupAllTabs() {
     return;
   }
 
+  // Disable auto-grouping when user manually ungroups all tabs
+  autoGroupingEnabled = false;
+  console.log('Auto-grouping mode: DISABLED');
+
   try {
     // Get all tabs in current window
     const tabs = await chrome.tabs.query({ currentWindow: true });
@@ -133,6 +144,12 @@ async function ungroupAllTabs() {
  */
 async function handleTabCreated(tab) {
   if (!isTabGroupsSupported) return;
+  
+  // Skip auto-grouping if disabled
+  if (!autoGroupingEnabled) {
+    console.log('Auto-grouping disabled - skipping new tab grouping');
+    return;
+  }
 
   // Wait a bit for the URL to be loaded
   setTimeout(async () => {
@@ -176,6 +193,12 @@ async function handleTabCreated(tab) {
  */
 async function handleTabUpdated(tabId, changeInfo, tab) {
   if (!isTabGroupsSupported) return;
+  
+  // Skip auto-grouping if disabled
+  if (!autoGroupingEnabled) {
+    console.log('Auto-grouping disabled - skipping tab URL change grouping');
+    return;
+  }
   
   if (changeInfo.url) {
     const newDomain = getDomain(changeInfo.url);
@@ -239,6 +262,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   } else if (request.action === 'checkSupport') {
     sendResponse({ supported: isTabGroupsSupported });
     return true;
+  } else if (request.action === 'getAutoGroupingState') {
+    sendResponse({ enabled: autoGroupingEnabled });
+    return true;
   }
 });
 
@@ -251,4 +277,6 @@ if (isTabGroupsSupported) {
 // Initialize on install
 chrome.runtime.onInstalled.addListener(() => {
   console.log('Tab Grouping Tool installed');
+  // Auto-grouping is enabled by default
+  autoGroupingEnabled = true;
 });
